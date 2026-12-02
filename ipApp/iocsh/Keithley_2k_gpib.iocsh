@@ -14,4 +14,4 @@ asynOctetSetInputEos("$(PORT)", $(ADDR), "\n")
 asynOctetConnect("$(PORT):$(ADDR)", "$(PORT)", $(ADDR), 1, 80)
 
 dbLoadRecords("$(IP)/ipApp/Db/Keithley2kDMM_mf.db","P=$(PREFIX),Dmm=$(INSTANCE),PORT=$(PORT):$(ADDR)")
-doAfterIocInit("seq &Keithley2kDMM,('P=$(PREFIX), Dmm=$(INSTANCE), channels=$(NUM_CHANNELS), model=$(MODEL)')")
+afterIocRunning("seq &Keithley2kDMM,('P=$(PREFIX), Dmm=$(INSTANCE), channels=$(NUM_CHANNELS), model=$(MODEL)')")
