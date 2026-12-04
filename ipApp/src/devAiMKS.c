@@ -48,6 +48,7 @@
 #include <ctype.h>
 
 #include <dbAccess.h>
+#include <dbScan.h>
 #include <aiRecord.h>
 #include <recGbl.h>
 #include <recSup.h>
@@ -89,12 +90,12 @@ typedef struct {
 
 typedef struct {
         long      number;
-        DEVSUPFUN report;
-        DEVSUPFUN init;
-        DEVSUPFUN init_record;
-        DEVSUPFUN get_ioint_info;
-        DEVSUPFUN io;
-        DEVSUPFUN convert;
+        long      (*report)(int);
+        long      (*init)(int);
+        long      (*init_record)(aiRecord *);
+        long      (*get_ioint_info)(int, aiRecord *, IOSCANPVT *);
+        long      (*io)(aiRecord *);
+        long      (*convert)(aiRecord *, int);
 } dsetAiMKS;
 
 static long initAi(aiRecord *pai);
@@ -357,7 +358,7 @@ static void callbackAi(asynUser *pasynUser)
    /* Process the record. This will result in the readAi routine
       being called again, but with pact=1 */
    dbScanLock((dbCommon *)pai);
-   (*prset->process)(pai);
+   (*prset->process)((dbCommon *)pai);
    dbScanUnlock((dbCommon *)pai);
 }
 

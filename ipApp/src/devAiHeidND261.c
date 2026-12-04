@@ -38,7 +38,7 @@ Last Modified:	$Date: 2009-09-01 13:31:24 $
 #include <aiRecord.h>
 #include <epicsExport.h>
 
-static long init_record(void *);
+static long init_record(dbCommon *);
 static void devAiHeidND261Callback(asynUser *pasynUser);
 static long io(dbCommon* pr);
 static long completeIO(dbCommon* pr);
@@ -70,18 +70,18 @@ typedef struct devAiHeidND261Pvt {
 
 typedef struct dsetAiHeidND261 {
 	long		number;
-	DEVSUPFUN	report;
-	DEVSUPFUN	init;
-	DEVSUPFUN	init_record;
-	DEVSUPFUN	get_ioint_info;
-	DEVSUPFUN	io;
-	DEVSUPFUN	convert;
+	long		(*report)(int);
+	long		(*init)(int);
+	long		(*init_record)(dbCommon *);
+	long		(*get_ioint_info)(int, dbCommon *, IOSCANPVT *);
+	long		(*io)(dbCommon *);
+	long		(*convert)(dbCommon *, int);
 } dsetAiHeidND261;
 
 dsetAiHeidND261 devAiHeidND261 = {6,0,0,init_record,0,io,0};
 epicsExportAddress(dset,devAiHeidND261);
 
-static long init_record(void *pr)
+static long init_record(dbCommon *pr)
 {
     char *port, *userParam;
     int signal;

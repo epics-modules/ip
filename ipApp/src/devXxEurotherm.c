@@ -59,12 +59,12 @@ typedef struct devEurothermPvt {
 
 typedef struct dsetEurotherm{
 	long		number;
-	DEVSUPFUN	report;
-	DEVSUPFUN	init;
-	DEVSUPFUN	init_record;
-	DEVSUPFUN	get_ioint_info;
-	DEVSUPFUN	io;
-	DEVSUPFUN	convert;
+	long (*report)(int);
+	long (*init)(int);
+	long (*init_record)(struct dbCommon *);
+	long (*get_ioint_info)(int, struct dbCommon *, IOSCANPVT *);
+	long (*io)(struct dbCommon *);
+	long (*convert)(struct dbCommon *, int);
 } dsetEurotherm;
 
 static long initCommon(dbCommon *pr, DBLINK *plink);
@@ -72,10 +72,10 @@ static long startIOCommon(dbCommon *pr);
 static long completeIOCommon(dbCommon *pr);
 static void devEurothermCallback(asynUser *pasynUser);
 
-static long initAo(aoRecord *pr);
-static long writeAo(aoRecord *pr);
-static long initSo(stringoutRecord *pr);
-static long writeSo(stringoutRecord *pr);
+static long initAo(struct dbCommon *prec);
+static long writeAo(struct dbCommon *prec);
+static long initSo(struct dbCommon *prec);
+static long writeSo(struct dbCommon *prec);
 dsetEurotherm devAoEurotherm = {6,0,0,initAo,0,writeAo, 0};
 epicsExportAddress(dset,devAoEurotherm);
 dsetEurotherm devSoEurotherm = {6,0,0,initSo,0,writeSo,0};
@@ -188,8 +188,9 @@ bad:
 	return 0;
 }
 
-static long initAo(aoRecord *pr)
+static long initAo(struct dbCommon *prec)
 {
+	aoRecord *pr = (aoRecord *)prec;
 	devEurothermPvt *pPvt=NULL;
 
 	pPvt = calloc(1, sizeof(devEurothermPvt));
@@ -204,8 +205,9 @@ static long initAo(aoRecord *pr)
 	return(initCommon((dbCommon *)pr, &pr->out));
 }
 
-static long initSo(stringoutRecord *pr)
+static long initSo(struct dbCommon *prec)
 {
+	stringoutRecord *pr = (stringoutRecord *)prec;
 	devEurothermPvt *pPvt=NULL;
 
 	pPvt = calloc(1, sizeof(devEurothermPvt));
@@ -220,8 +222,9 @@ static long initSo(stringoutRecord *pr)
 	return(initCommon((dbCommon *)pr, &pr->out));
 }
 
-static long writeAo(aoRecord *pr)
+static long writeAo(struct dbCommon *prec)
 {
+	aoRecord *pr = (aoRecord *)prec;
 	devEurothermPvt *pPvt = (devEurothermPvt *)pr->dpvt;
 	char checksum;
 	int i;
@@ -259,8 +262,9 @@ static long writeAo(aoRecord *pr)
 	}
 }
 
-static long writeSo(stringoutRecord *pr)
+static long writeSo(struct dbCommon *prec)
 {
+	stringoutRecord *pr = (stringoutRecord *)prec;
 	devEurothermPvt *pPvt = (devEurothermPvt *)pr->dpvt;
     
 	if (!pr->pact) {

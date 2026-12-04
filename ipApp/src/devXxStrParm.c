@@ -61,12 +61,12 @@ typedef struct devStrParmPvt {
 
 typedef struct dsetStrParm{
         long      number;
-        DEVSUPFUN report;
-        DEVSUPFUN init;
-        DEVSUPFUN init_record;
-        DEVSUPFUN get_ioint_info;
-        DEVSUPFUN io;
-        DEVSUPFUN convert;
+        long (*report)(int);
+        long (*init)(int);
+        long (*init_record)(struct dbCommon *);
+        long (*get_ioint_info)(int, struct dbCommon *, IOSCANPVT *);
+        long (*io)(struct dbCommon *);
+        long (*convert)(struct dbCommon *, int);
 } dsetStrParm;
 
 static long initCommon(dbCommon *pr, DBLINK *plink, 
@@ -76,22 +76,22 @@ static long completeIOCommon(dbCommon *pr);
 static void devStrParmCallback(asynUser *pasynUser);
 static long strParmConvert(dbCommon* pr,int pass);
 
-static long initAi(aiRecord *pr);
-static long readAi(aiRecord *pr);
-static long initAo(aoRecord *pr);
-static long writeAo(aoRecord *pr);
-static long initBi(biRecord *pr);
-static long readBi(biRecord *pr);
-static long initBo(boRecord *pr);
-static long writeBo(boRecord *pr);
-static long initLi(longinRecord *pr);
-static long readLi(longinRecord *pr);
-static long initLo(longoutRecord *pr);
-static long writeLo(longoutRecord *pr);
-static long initSi(stringinRecord *pr);
-static long readSi(stringinRecord *pr);
-static long initSo(stringoutRecord *pr);
-static long writeSo(stringoutRecord *pr);
+static long initAi(struct dbCommon *prec);
+static long readAi(struct dbCommon *prec);
+static long initAo(struct dbCommon *prec);
+static long writeAo(struct dbCommon *prec);
+static long initBi(struct dbCommon *prec);
+static long readBi(struct dbCommon *prec);
+static long initBo(struct dbCommon *prec);
+static long writeBo(struct dbCommon *prec);
+static long initLi(struct dbCommon *prec);
+static long readLi(struct dbCommon *prec);
+static long initLo(struct dbCommon *prec);
+static long writeLo(struct dbCommon *prec);
+static long initSi(struct dbCommon *prec);
+static long readSi(struct dbCommon *prec);
+static long initSo(struct dbCommon *prec);
+static long writeSo(struct dbCommon *prec);
 dsetStrParm devAiStrParm = {6,0,0,initAi,0,readAi,strParmConvert};
 epicsExportAddress(dset,devAiStrParm);
 dsetStrParm devAoStrParm = {6,0,0,initAo,0,writeAo, strParmConvert};
@@ -240,80 +240,93 @@ bad:
    return 0;
 }
 
-static long initAi(aiRecord *pr)
+static long initAi(struct dbCommon *prec)
 {
+   aiRecord *pr = (aiRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeAi, "%lf"));
 }
 
-static long initAo(aoRecord *pr)
+static long initAo(struct dbCommon *prec)
 {
+   aoRecord *pr = (aoRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out, opTypeOutput, recTypeAo, "%f"));
 }
 
-static long initBi(biRecord *pr)
+static long initBi(struct dbCommon *prec)
 {
+   biRecord *pr = (biRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeBi, "%d"));
 }
 
-static long initBo(boRecord *pr)
+static long initBo(struct dbCommon *prec)
 {
+   boRecord *pr = (boRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out, opTypeOutput, recTypeBo, "%d"));
 }
 
-static long initLi(longinRecord *pr)
+static long initLi(struct dbCommon *prec)
 {
+   longinRecord *pr = (longinRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeLi, "%ld"));
 }
 
-static long initLo(longoutRecord *pr)
+static long initLo(struct dbCommon *prec)
 {
+   longoutRecord *pr = (longoutRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out, opTypeOutput, recTypeLo, "%d"));
 }
 
-static long initSi(stringinRecord *pr)
+static long initSi(struct dbCommon *prec)
 {
+   stringinRecord *pr = (stringinRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeSi, "%s"));
 }
 
-static long initSo(stringoutRecord *pr)
+static long initSo(struct dbCommon *prec)
 {
+   stringoutRecord *pr = (stringoutRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out, opTypeOutput, recTypeSo, "%s"));
 }
 
-static long readAi(aiRecord *pr)
+static long readAi(struct dbCommon *prec)
 {
+   aiRecord *pr = (aiRecord *)prec;
    if (!pr->pact)
       return(startIOCommon((dbCommon *)pr));
    else
       return(completeIOCommon((dbCommon *)pr));
 }
 
-static long readBi(biRecord *pr)
+static long readBi(struct dbCommon *prec)
 {
+   biRecord *pr = (biRecord *)prec;
    if (!pr->pact)
       return(startIOCommon((dbCommon *)pr));
    else
       return(completeIOCommon((dbCommon *)pr));
 }
 
-static long readLi(longinRecord *pr)
+static long readLi(struct dbCommon *prec)
 {
+   longinRecord *pr = (longinRecord *)prec;
    if (!pr->pact)
       return(startIOCommon((dbCommon *)pr));
    else
       return(completeIOCommon((dbCommon *)pr));
 }
 
-static long readSi(stringinRecord *pr)
+static long readSi(struct dbCommon *prec)
 {
+   stringinRecord *pr = (stringinRecord *)prec;
    if (!pr->pact)
       return(startIOCommon((dbCommon *)pr));
    else
       return(completeIOCommon((dbCommon *)pr));
 }
 
-static long writeAo(aoRecord *pr)
+static long writeAo(struct dbCommon *prec)
 {
+   aoRecord *pr = (aoRecord *)prec;
    devStrParmPvt *pPvt = (devStrParmPvt *)pr->dpvt;
     
    if (!pr->pact) {
@@ -324,8 +337,9 @@ static long writeAo(aoRecord *pr)
    }
 }
 
-static long writeBo(boRecord *pr)
+static long writeBo(struct dbCommon *prec)
 {
+   boRecord *pr = (boRecord *)prec;
    devStrParmPvt *pPvt = (devStrParmPvt *)pr->dpvt;
     
    if (!pr->pact) {
@@ -336,8 +350,9 @@ static long writeBo(boRecord *pr)
    }
 }
 
-static long writeLo(longoutRecord *pr)
+static long writeLo(struct dbCommon *prec)
 {
+   longoutRecord *pr = (longoutRecord *)prec;
    devStrParmPvt *pPvt = (devStrParmPvt *)pr->dpvt;
     
    if (!pr->pact) {
@@ -348,8 +363,9 @@ static long writeLo(longoutRecord *pr)
    }
 }
 
-static long writeSo(stringoutRecord *pr)
+static long writeSo(struct dbCommon *prec)
 {
+   stringoutRecord *pr = (stringoutRecord *)prec;
    devStrParmPvt *pPvt = (devStrParmPvt *)pr->dpvt;
     
    if (!pr->pact) {

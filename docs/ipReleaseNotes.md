@@ -17,6 +17,7 @@ nav_order: 2
 
 - **Versatile Power XR and Advanced Energy iLS power supplies** -- New support added.
 - **Instek GPP power supplies** -- New support added.
+- **Build fix** -- Fixed C23 build issues.
 
 ## Release 2-22 (June, 2023)
 

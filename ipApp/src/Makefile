@@ -18,6 +18,7 @@ DBD += ipVX.dbd
 CFG += IP_DEPS
 
 USR_CFLAGS += -DUSE_TYPED_RSET
+USR_CFLAGS += -DUSE_TYPED_DSET
 
 ip_SRCS += devXxStrParm.c
 ip_SRCS += devXxEurotherm.c

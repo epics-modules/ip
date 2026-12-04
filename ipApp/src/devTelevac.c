@@ -73,13 +73,13 @@ typedef struct devTelevacPvt {
 } devTelevacPvt;
 
 typedef struct dsetTelevac{
-    long      number;
-    DEVSUPFUN report;
-    DEVSUPFUN init;
-    DEVSUPFUN init_record;
-    DEVSUPFUN get_ioint_info;
-    DEVSUPFUN io;
-    DEVSUPFUN convert;
+    long number;
+    long (*report)(int);
+    long (*init)(int);
+    long (*init_record)(struct dbCommon *);
+    long (*get_ioint_info)(int, struct dbCommon *, IOSCANPVT *);
+    long (*io)(struct dbCommon *);
+    long (*convert)(struct dbCommon *, int);
 } dsetTelevac;
 
 static long initCommon(dbCommon *pr, DBLINK *plink, opType ot, recType rt);
@@ -87,11 +87,11 @@ static long startIOCommon(dbCommon *pr);
 static void devTelevacCallback(asynUser *pasynUser);
 static long TelevacConvert(dbCommon* pr,int pass);
 
-static long initAi(aiRecord *pr);
-static long readAi(aiRecord *pr);
+static long initAi(struct dbCommon *prec);
+static long readAi(struct dbCommon *prec);
 
-static long initBi(biRecord *pr);
-static long readBi(biRecord *pr);
+static long initBi(struct dbCommon *prec);
+static long readBi(struct dbCommon *prec);
 
 dsetTelevac devAiTelevac = {6,0,0,initAi,0,readAi,TelevacConvert};
 epicsExportAddress(dset,devAiTelevac);
@@ -182,21 +182,24 @@ bad:
    return 0;
 }
 
-static long initAi(aiRecord *pr)
+static long initAi(struct dbCommon *prec)
 {
+   aiRecord *pr = (aiRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeAi));
 }
 
 
-static long initBi(biRecord *pr)
+static long initBi(struct dbCommon *prec)
 {
+   biRecord *pr = (biRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp, opTypeInput, recTypeBi));
 }
 
 
 
-static long readAi(aiRecord *pr)
+static long readAi(struct dbCommon *prec)
 {
+    aiRecord *pr = (aiRecord *)prec;
     devTelevacPvt *pPvt = (devTelevacPvt *)pr->dpvt;
     int rtnSize;
     int exp;
@@ -276,8 +279,9 @@ static long readAi(aiRecord *pr)
 }
 
 
-static long readBi(biRecord *pr)
+static long readBi(struct dbCommon *prec)
 {
+    biRecord *pr = (biRecord *)prec;
     devTelevacPvt *pPvt = (devTelevacPvt *)pr->dpvt;
     int rtnSize;
     int id;

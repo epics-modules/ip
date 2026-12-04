@@ -98,13 +98,13 @@ typedef struct devTPG261Pvt {
 } devTPG261Pvt;
 
 typedef struct dsetTPG261{
-    long      number;
-    DEVSUPFUN report;
-    DEVSUPFUN init;
-    DEVSUPFUN init_record;
-    DEVSUPFUN get_ioint_info;
-    DEVSUPFUN io;
-    DEVSUPFUN convert;
+    long number;
+    long (*report)(int);
+    long (*init)(int);
+    long (*init_record)(struct dbCommon *);
+    long (*get_ioint_info)(int, struct dbCommon *, IOSCANPVT *);
+    long (*io)(struct dbCommon *);
+    long (*convert)(struct dbCommon *, int);
 } dsetTPG261;
 
 static long initCommon(dbCommon *pr, DBLINK *plink);
@@ -113,26 +113,26 @@ static void devTPG261Callback(asynUser *pasynUser);
 static long TPG261Convert(dbCommon* pr,int pass);
 static int buildCommand(devTPG261Pvt *pPvt, char *pvalue);
 
-static long initAi(aiRecord *pr);
-static long readAi(aiRecord *pr);
+static long initAi(struct dbCommon *prec);
+static long readAi(struct dbCommon *prec);
 
-static long initBi(biRecord *pr);
-static long readBi(biRecord *pr);
+static long initBi(struct dbCommon *prec);
+static long readBi(struct dbCommon *prec);
 
-static long initMbbi(mbbiRecord *pr);
-static long readMbbi(mbbiRecord *pr);
+static long initMbbi(struct dbCommon *prec);
+static long readMbbi(struct dbCommon *prec);
 
-static long initSi(stringinRecord *pr);
-static long readSi(stringinRecord *pr);
+static long initSi(struct dbCommon *prec);
+static long readSi(struct dbCommon *prec);
 
-static long initAo(aoRecord *pr);
-static long writeAo(aoRecord *pr);
+static long initAo(struct dbCommon *prec);
+static long writeAo(struct dbCommon *prec);
 
-static long initBo(boRecord *pr);
-static long writeBo(boRecord *pr);
+static long initBo(struct dbCommon *prec);
+static long writeBo(struct dbCommon *prec);
 
-static long initMbbo(mbboRecord *pr);
-static long writeMbbo(mbboRecord *pr);
+static long initMbbo(struct dbCommon *prec);
+static long writeMbbo(struct dbCommon *prec);
 
 dsetTPG261 devAiTPG261 = {6,0,0,initAi,0,readAi,TPG261Convert};
 epicsExportAddress(dset,devAiTPG261);
@@ -232,38 +232,45 @@ bad:
    return 0;
 }
 
-static long initAi(aiRecord *pr)
+static long initAi(struct dbCommon *prec)
 {
+   aiRecord *pr = (aiRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp));
 }
 
-static long initBi(biRecord *pr)
+static long initBi(struct dbCommon *prec)
 {
+   biRecord *pr = (biRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp));
 }
 
-static long initMbbi(mbbiRecord *pr)
+static long initMbbi(struct dbCommon *prec)
 {
+   mbbiRecord *pr = (mbbiRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp));
 }
 
-static long initSi(stringinRecord *pr)
+static long initSi(struct dbCommon *prec)
 {
+   stringinRecord *pr = (stringinRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->inp));
 }
 
-static long initAo(aoRecord *pr)
+static long initAo(struct dbCommon *prec)
 {
+   aoRecord *pr = (aoRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out));
 }
 
-static long initBo(boRecord *pr)
+static long initBo(struct dbCommon *prec)
 {
+   boRecord *pr = (boRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out));
 }
 
-static long initMbbo(mbboRecord *pr)
+static long initMbbo(struct dbCommon *prec)
 {
+   mbboRecord *pr = (mbboRecord *)prec;
    return(initCommon((dbCommon *)pr, &pr->out));
 }
 
@@ -296,8 +303,9 @@ static int buildCommand(devTPG261Pvt *pPvt, char *pvalue)
     return(0);
 }
 
-static long readAi(aiRecord *pr)
+static long readAi(struct dbCommon *prec)
 {
+    aiRecord *pr = (aiRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[5];
     int stptNo;
@@ -360,8 +368,9 @@ static long readAi(aiRecord *pr)
 }
 
 
-static long readBi(biRecord *pr)
+static long readBi(struct dbCommon *prec)
 {
+    biRecord *pr = (biRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[5];
     int stptNo;
@@ -416,8 +425,9 @@ static long readBi(biRecord *pr)
     return(0);
 }
 
-static long readMbbi(mbbiRecord *pr)
+static long readMbbi(struct dbCommon *prec)
 {
+    mbbiRecord *pr = (mbbiRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[5];
     char *pvalue = pPvt->recBuf;
@@ -452,8 +462,9 @@ static long readMbbi(mbbiRecord *pr)
     return(0);
 }
 
-static long readSi(stringinRecord *pr)
+static long readSi(struct dbCommon *prec)
 {
+    stringinRecord *pr = (stringinRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[5];
     int rtnSize;
@@ -495,8 +506,9 @@ static long readSi(stringinRecord *pr)
 }
 
 
-static long writeAo(aoRecord *pr)
+static long writeAo(struct dbCommon *prec)
 {
+    aoRecord *pr = (aoRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[30]="";
     char pvalue[15]="";
@@ -548,8 +560,9 @@ static long writeAo(aoRecord *pr)
     return(2);
 }
 
-static long writeBo(boRecord *pr)
+static long writeBo(struct dbCommon *prec)
 {
+    boRecord *pr = (boRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[10]="";
     int rtnSize;
@@ -585,8 +598,9 @@ static long writeBo(boRecord *pr)
     return(0);
 }
 
-static long writeMbbo(mbboRecord *pr)
+static long writeMbbo(struct dbCommon *prec)
 {
+    mbboRecord *pr = (mbboRecord *)prec;
     devTPG261Pvt *pPvt = (devTPG261Pvt *)pr->dpvt;
     char tempcmd[8];
     int rtnSize;
