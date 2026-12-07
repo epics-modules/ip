@@ -13,11 +13,39 @@ nav_order: 2
 - TOC
 {:toc}
 
-## Release 2-23 (XXX, 2024)
+## Release 2-23 (December 7, 2026)
 
-- **Versatile Power XR and Advanced Energy iLS power supplies** -- New support added.
-- **Instek GPP power supplies** -- New support added.
-- **Build fix** -- Fixed C23 build issues.
+- **New device support:**
+  - Alicat BC mass flow controllers
+  - Alicat PCD pressure controllers
+  - CAEN N8031 high-voltage power supply
+  - Leukos supercontinuum laser
+  - Agilent XGS600 vacuum gauge controller (contributed by Abdalla Al-Dalleh)
+  - Advanced Energy iLS and Versatile Power XR power supplies
+  - Instek GPP power supplies
+  - Rigol DG4000 arbitrary waveform generators
+  - Rigol DS1000Z digital oscilloscopes
+  - Synaccess NetBooter network power switches
+  - Thorlabs SC10 and Uniblitz D122 / VCM-D1 shutter controllers
+  - XIA PFCU filter controller (serial support)
+  - Keyence CL3000 distance sensor
+  - MicroE SS350 encoder interface
+  - MPC ion pump controller over Ethernet (Gamma protocol)
+  - StreamDevice support for Physical Electronics Digitel 500/1500 ion pump
+    controllers (handles replies containing embedded null characters)
+  - GE PACE5000 pressure controller over serial
+- **SR830** -- Added synchronous filter control records.
+- **MKS 651C** -- AOUT fields now use hex rather than octal for unprintable
+  characters to avoid JSON parsing errors.
+- **MPC** -- Flush stale input before each write; log a single message on
+  communications loss and on recovery.
+- **Build** -- Device support converted to typed `rset`/`dset`, fixing build
+  warnings and C23 build issues on recent EPICS Base.
+- **Build** -- IOC applications now build under a `BUILD_IOCS` guard, and the
+  module provides cfg-based dependency declarations (`IP_IOC_DBDS` /
+  `IP_IOC_LIBS`) for automatic IOC build dependencies.
+- **Documentation** -- Converted to GitHub Pages; README now links to the
+  hosted documentation site.
 
 ## Release 2-22 (June, 2023)
 

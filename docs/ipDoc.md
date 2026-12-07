@@ -196,6 +196,12 @@ Custom device support using asyn.
 - MPC.db, MPC_settings.req
 - MPC.adl, MPC_TSP.adl
 
+An Ethernet variant using the Gamma protocol over StreamDevice is also
+provided. The serial and Ethernet protocols differ, so this uses its
+own protocol file rather than the `devMPC` device support.
+
+- MPC_Ethernet.template, MPC_Ethernet.proto
+
 ### Pfeiffer TPG261 Vacuum Controller
 
 Custom device support using asyn.
@@ -221,11 +227,26 @@ StreamDevice support.
 
 - Alcatel_ACS2000.db, Alcatel_ACS2000.protocol
 
+### Agilent XGS600
+
+Vacuum gauge controller. StreamDevice support. Contributed by Abdalla
+Al-Dalleh. Supports per-channel pressure readout and relay setpoint
+control (on/off thresholds for interlock generation and clearing).
+
+- XGS600.proto
+- XGS600-gauge.template, XGS600-setpoints.template
+
 ### Physical Electronics Digitel 500/1500
 
 Ion pump controller using generic serial record support.
 
 - Digitel.db
+
+A StreamDevice variant is also provided. Unlike `Digitel.db`, which uses
+the asyn record, it works with pumps that embed a null character in the
+reply.
+
+- Digitel_stream.db, Digitel_stream.proto
 
 ### TSP Ion Pump Controller
 
@@ -236,6 +257,20 @@ Ion pump controller using generic serial record support.
 - VarianDualIP.db, VarianDualIP.protocol
 
 ## Power Supplies
+
+### Advanced Energy iLS / Versatile Power XR
+
+StreamDevice support. A single database covers the Advanced Energy iLS
+series and the Versatile Power XR series.
+
+- AE_ILS.db, AE_ILS.proto
+- AE_ILS.adl
+
+### CAEN N8031
+
+High-voltage power supply. StreamDevice support.
+
+- caen_N8031.db, caen_N8031.proto
 
 ### BK Precision 9130
 
@@ -599,6 +634,13 @@ Thermocouple reader. StreamDevice support.
 
 ## Pressure Controllers
 
+### Alicat PCD
+
+Pressure controller. StreamDevice support.
+
+- Alicat_PCD.db, Alicat_PCD.proto
+- Alicat_PCD.adl, Alicat_PCD_plot_2pvs.adl
+
 ### GE PACE5000
 
 StreamDevice support.
@@ -606,11 +648,34 @@ StreamDevice support.
 - PACE5000.db, PACE5000.proto, PACE5000_settings.req
 - PACE5000.adl
 
+A serial variant using a separate protocol file is also provided.
+
+- PACE5000_serial.db, PACE5000_serial.proto
+
 ### MKS 651C
 
 Valve system. StreamDevice support.
 
 - MKS651C.db, MKS651C.proto
+
+## Flow Controllers
+
+### Alicat BC
+
+Mass flow controller. StreamDevice support. Displays are provided for
+single and multi-channel configurations.
+
+- Alicat_BC.db, Alicat_BC.proto
+- Alicat_BC.adl, Alicat_BC2.adl, Alicat_BC4.adl, Alicat_BC_N.adl
+
+## Lasers
+
+### Leukos supercontinuum laser
+
+StreamDevice support.
+
+- Leukos_laser.db, Leukos_laser.proto
+- Leukos_laser.adl
 
 ## Optical and Shutter Controls
 
